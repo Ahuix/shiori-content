@@ -34,3 +34,8 @@ jobs:
         run: |
           pip install --quiet oss2
           python .github/mirror-oss.py content audio sound
+      - name: Check the copy is public
+        if: env.OSS_ACCESS_KEY_ID != ''
+        run: |
+          url="https://${OSS_BUCKET}.oss-cn-hongkong.aliyuncs.com/content/index.json"
+          curl -sfI "$url" | head -5 || { echo "::error::$url is not publicly readable (bucket ACL should be Public Read)"; exit 1; }
