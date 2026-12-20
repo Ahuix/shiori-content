@@ -39,3 +39,8 @@ jobs:
         run: |
           url="https://${OSS_BUCKET}.oss-cn-hongkong.aliyuncs.com/content/index.json"
           curl -sfI "$url" | head -5 || { echo "::error::$url is not publicly readable (bucket ACL should be Public Read)"; exit 1; }
+          # the app's audio player streams recordings in byte ranges
+          mp3=$(ls audio/*.mp3 | head -1)
+          code=$(curl -s -r 0-99 -o /dev/null -w '%{http_code}' "https://${OSS_BUCKET}.oss-cn-hongkong.aliyuncs.com/${mp3}")
+          echo "range request for ${mp3}: HTTP ${code}"
+          [ "$code" = 206 ] || { echo "::error::range requests on ${mp3} returned ${code}, expected 206"; exit 1; }
