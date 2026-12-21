@@ -1,0 +1,46 @@
+# Tests an Android build of Shiori on an emulator: installs it, taps through the main screens
+# in English and on a Chinese phone, and keeps the screenshots and the log as an artifact.
+# Run it from the Actions tab with the APK link that `eas build -p android --profile apk` prints.
+# Source: scripts/mirror/ in Ahuix/shiori (publish-pages.sh copies it here).
+name: Android test
+on:
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        description: APK download link from EAS (https://expo.dev/artifacts/eas/….apk)
+        required: true
+      api_level:
+        description: Android API level of the emulator
+        default: '34'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the APK
+        env:
+          APK_URL: ${{ inputs.apk_url }}
+        run: curl -fsSL -o Shiori.apk "$APK_URL" && ls -l Shiori.apk
+      - name: Maestro
+        run: curl -fsSL "https://get.maestro.mobile.dev" | bash
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ inputs.api_level }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash .github/android-test.sh
+      - name: Keep the screenshots and log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-test
+          path: android-test/

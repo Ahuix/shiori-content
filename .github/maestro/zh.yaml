@@ -1,0 +1,46 @@
+# Chinese phone (system locale zh-CN): the app should start in Chinese. Then Traditional.
+appId: au.com.elecx.shiori
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "设置"
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: zh-01-library
+- scrollUntilVisible:
+    element: "面包店的猫"
+    timeout: 20000
+- tapOn: "面包店的猫"
+- waitForAnimationToEnd
+- takeScreenshot: zh-02-story
+- tapOn: "开始阅读"
+- waitForAnimationToEnd
+- tapOn:
+    text: "开始阅读"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    text: "显示翻译"
+    index: 0
+- takeScreenshot: zh-03-reader
+- tapOn:
+    text: "パン屋"
+    index: 0
+- waitForAnimationToEnd
+- takeScreenshot: zh-04-word
+- pressKey: back
+- waitForAnimationToEnd
+- pressKey: back
+- waitForAnimationToEnd
+- pressKey: back
+- waitForAnimationToEnd
+- tapOn: "设置"
+- waitForAnimationToEnd
+- takeScreenshot: zh-05-settings
+- tapOn: "繁體"
+- waitForAnimationToEnd
+- takeScreenshot: zh-06-settings-traditional
+- tapOn: "閱讀"
+- waitForAnimationToEnd
+- takeScreenshot: zh-07-library-traditional
