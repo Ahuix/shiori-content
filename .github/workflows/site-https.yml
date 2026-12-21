@@ -75,4 +75,6 @@ jobs:
             [ "$code" = 200 ] || { echo "::error::https://${SITE_DOMAIN}/${p} returned $code"; exit 1; }
           done
           echo | openssl s_client -connect "${SITE_DOMAIN}:443" -servername "${SITE_DOMAIN}" 2>/dev/null | openssl x509 -noout -subject -enddate
-          curl -sI "https://${SITE_DOMAIN}/" | grep -iE "^(content-type|content-disposition):" || true
+          for p in "" "download.html" "content/index.json"; do
+            echo "GET /${p}:"; curl -s -D - -o /dev/null "https://${SITE_DOMAIN}/${p}" | grep -iE "^(content-type|content-disposition|x-oss-force-download):" || true
+          done
