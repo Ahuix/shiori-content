@@ -1,0 +1,28 @@
+# Smoke test of the web version on a host: does an episode play the recorded voices?
+# Source: scripts/mirror/ in Ahuix/shiori (publish-pages.sh copies it here).
+name: Site check
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Site to check
+        default: https://www.shiori-stories.com/
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Playwright
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: Play an episode
+        run: node .github/site-check.js "${{ inputs.url }}"
+      - name: Response headers
+        run: |
+          for p in audio/index.json audio/pan-ya-1.mp3 content/index.json; do
+            echo "== $p"; curl -s -D - -o /dev/null -H 'Range: bytes=0-99' "${{ inputs.url }}$p" | grep -iE "^(HTTP|content-type|content-range|access-control|cache-control)"
+          done
