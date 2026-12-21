@@ -33,7 +33,8 @@ jobs:
           APK_URL: ${{ inputs.apk_url }}
         run: |
           pip install --quiet oss2
-          python .github/android-release.py "$APK_URL"
+          curl -fsSL -o Shiori.apk "$APK_URL"
+          python .github/android-release.py Shiori.apk
       - name: GitHub release (a second copy)
         env:
           GH_TOKEN: ${{ github.token }}
