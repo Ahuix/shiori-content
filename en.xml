@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="test" tests="1" failures="0" time="96.811" timestamp="2026-12-21T11:36:52">
+    <testcase id="en" name="en" classname="en" file="/home/runner/work/shiori-content/shiori-content/.github/maestro/en.yaml" time="96.783" timestamp="2026-12-21T11:36:52" status="SUCCESS"/>
+  </testsuite>
+</testsuites>
