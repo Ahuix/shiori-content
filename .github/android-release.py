@@ -55,7 +55,7 @@ def main(src: str) -> None:
     bucket = oss2.Bucket(auth, os.environ['OSS_ENDPOINT'], os.environ['OSS_BUCKET'], region=os.environ['OSS_REGION'])
     try:
         prev = json.loads(bucket.get_object('android/latest.json').read())
-    except oss2.exceptions.NoSuchKey:
+    except oss2.exceptions.NotFound:  # NoSuchKey, or a plain 404 once the bucket serves a website
         prev = None
     if prev:
         if prev.get('cert') != cert:
