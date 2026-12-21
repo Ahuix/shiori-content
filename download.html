@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>下载 Shiori 栞 · Download Shiori</title>
+<meta name="description" content="Shiori 栞：边听边读的日语分级故事。安卓版下载，iPhone 版在 App Store。Japanese graded stories with audio, for Android and iPhone.">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-itunes-app" content="app-id=6829396816">
+<style>
+  :root { --paper: #F1F3EE; --sheet: #FBFCF9; --ink: #1D2B3A; --soft: #4B5866; --faint: #7E8890; --rule: #D6DBD3; --accent: #8E2A3B; --accent-ink: #FBF3F4; --band: #1D2B3A; --band-ink: #F1F3EE; }
+  @media (prefers-color-scheme: dark) { :root { --paper: #111923; --sheet: #18222E; --ink: #E6E3D9; --soft: #B4B7B2; --faint: #8C9196; --rule: #2A3542; --accent: #C2485C; --accent-ink: #FFF5F6; --band: #0B1118; --band-ink: #E6E3D9; color-scheme: dark; } }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", sans-serif; }
+  .wrap { max-width: 640px; margin: 0 auto; padding-left: max(5vw, 18px, env(safe-area-inset-left, 0px)); padding-right: max(5vw, 18px, env(safe-area-inset-right, 0px)); }
+  header { background: var(--band); color: var(--band-ink); padding: calc(env(safe-area-inset-top, 0px) + 36px) 0 30px; position: relative; }
+  header .ribbon { position: absolute; right: max(7vw, 26px); top: 0; width: 26px; height: 72px; background: var(--accent); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+  .brand { display: flex; gap: 16px; align-items: center; }
+  .brand img { width: 72px; height: 72px; border-radius: 17px; flex: none; box-shadow: 0 0 0 1px rgba(255,255,255,.12); }
+  .brand h1 { margin: 0; font-size: 30px; line-height: 1.15; letter-spacing: -.01em; }
+  .brand p { margin: 4px 0 0; color: #C9D0D7; font-size: 16px; }
+  .points { margin: 22px 0 0; padding: 0; list-style: none; color: #DDE3E8; font-size: 16px; }
+  .points li { margin: 4px 0; padding-left: 18px; position: relative; }
+  .points li::before { content: ""; position: absolute; left: 0; top: .55em; width: 8px; height: 11px; background: var(--accent); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
+  main { padding: 26px 0 48px; }
+  .card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 16px; padding: 20px; margin-bottom: 18px; }
+  .card h2 { margin: 0 0 4px; font-size: 20px; }
+  .meta { color: var(--faint); font-size: 14px; margin: 0 0 14px; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 12px 18px; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-weight: 600; font-size: 18px; text-decoration: none; }
+  .btn.plain { background: transparent; color: var(--ink); border: 1px solid var(--rule); font-weight: 500; font-size: 17px; }
+  .btn + .btn { margin-top: 10px; }
+  ol { margin: 14px 0 0; padding-left: 22px; color: var(--soft); font-size: 15px; }
+  ol li { margin: 6px 0; }
+  .note { color: var(--soft); font-size: 15px; margin: 10px 0 0; }
+  footer { color: var(--faint); font-size: 14px; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); }
+  footer a, .card a:not(.btn) { color: var(--accent); }
+  .lang { position: absolute; left: max(5vw, 18px); top: calc(env(safe-area-inset-top, 0px) + 8px); font-size: 14px; }
+  .lang a { color: #C9D0D7; text-decoration: none; }
+  #wechat { position: fixed; inset: 0; background: rgba(10, 16, 22, .86); color: #fff; display: none; z-index: 9; padding: 24px; text-align: right; font-size: 19px; line-height: 1.5; }
+  #wechat .arrow { font-size: 44px; line-height: 1; margin-right: 6px; }
+  #wechat p { margin: 12px 0 0; }
+  [data-l="en"] { display: none; }
+  html[lang="en"] [data-l="en"] { display: revert; }
+  html[lang="en"] [data-l="zh"] { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <div class="ribbon"></div>
+  <div class="lang"><a href="#" id="switch" data-l="zh">English</a><a href="#" id="switch-zh" data-l="en">中文</a></div>
+  <div class="wrap">
+    <div class="brand">
+      <img src="icons/icon-180.png" alt="">
+      <div>
+        <h1>Shiori 栞</h1>
+        <p data-l="zh">边听边读的日语分级故事</p>
+        <p data-l="en">Japanese graded stories, read aloud</p>
+      </div>
+    </div>
+    <ul class="points" data-l="zh">
+      <li>从零基础 N5 到 N1，每周一个新故事</li>
+      <li>每一句都有配音，点单词就有读音和释义</li>
+      <li>免费 · 无广告 · 不用注册</li>
+    </ul>
+    <ul class="points" data-l="en">
+      <li>From beginner (N5) to advanced (N1), a new story every week</li>
+      <li>Every sentence recorded; tap any word for its reading and meaning</li>
+      <li>Free · no ads · no account</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card" id="android">
+    <h2 data-l="zh">安卓手机</h2>
+    <h2 data-l="en">Android</h2>
+    <p class="meta" id="apk-meta"><span data-l="zh">安卓 7.0 及以上</span><span data-l="en">Android 7.0 or later</span></p>
+    <a class="btn" id="apk" href="android/Shiori.apk" download>
+      <span data-l="zh">下载安卓版</span><span data-l="en">Download for Android</span>
+    </a>
+    <ol data-l="zh">
+      <li>点上面的按钮，下载完成后打开文件安装。</li>
+      <li>如果提示“禁止安装未知来源应用”，按提示允许这个浏览器安装应用，再回来安装。</li>
+      <li>华为、小米、OPPO、vivo 等手机可能提示“风险”或“未经检测”。这是因为 Shiori 不是从应用商店下载的；它不收集任何个人信息，只用网络和播放声音。选择“继续安装”即可。</li>
+      <li>以后有新版本，在 Shiori 的“设置”里会看到提示。新故事每周自动出现，不用重新下载。</li>
+    </ol>
+    <ol data-l="en">
+      <li>Tap the button, then open the downloaded file to install it.</li>
+      <li>If Android blocks apps from unknown sources, allow this browser to install apps when it asks, then install.</li>
+      <li>Some phones warn that the app wasn't checked by their store. Shiori collects no personal data and uses only the internet and sound, so it's safe to continue.</li>
+      <li>When there's a newer version, Settings in Shiori will say so. New stories arrive every week without a new download.</li>
+    </ol>
+    <p class="note" data-l="zh">鸿蒙 NEXT（HarmonyOS 5）手机不能安装安卓应用，请用下面的网页版。</p>
+    <p class="note" data-l="en">Phones with HarmonyOS NEXT (HarmonyOS 5) can't install Android apps; use the web version below.</p>
+  </section>
+
+  <section class="card" id="iphone">
+    <h2>iPhone / iPad</h2>
+    <p class="meta"><span data-l="zh">在 App Store 免费下载</span><span data-l="en">Free on the App Store</span></p>
+    <a class="btn" href="https://apps.apple.com/app/id6829396816">
+      <span data-l="zh">前往 App Store</span><span data-l="en">Open the App Store</span>
+    </a>
+    <p class="note" data-l="zh">也可以在 App Store 搜索「Shiori 栞」。</p>
+    <p class="note" data-l="en">Or search “Shiori Japanese Stories” in the App Store.</p>
+  </section>
+
+  <section class="card" id="web">
+    <h2 data-l="zh">直接在浏览器里读</h2>
+    <h2 data-l="en">Read in a browser</h2>
+    <p class="meta"><span data-l="zh">任何手机或电脑都能用，不用安装</span><span data-l="en">Any phone or computer, nothing to install</span></p>
+    <a class="btn plain" href="./">
+      <span data-l="zh">打开网页版</span><span data-l="en">Open the web version</span>
+    </a>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p><span data-l="zh">问题或建议：</span><span data-l="en">Questions or ideas: </span>xzh_sz@hotmail.com · <a href="support.html">Support</a> · <a href="privacy.html" data-l="zh">隐私政策</a><a href="privacy.html" data-l="en">Privacy policy</a></p>
+</footer>
+
+<div id="wechat" role="dialog" aria-live="polite">
+  <div class="arrow">↗</div>
+  <p data-l="zh">微信里不能直接下载安卓应用。<br>请点右上角 <b>···</b>，选择<br><b>“在浏览器打开”</b>，再点下载。</p>
+  <p data-l="en">WeChat can't download Android apps.<br>Tap <b>···</b> at the top right, choose<br><b>Open in Browser</b>, then download.</p>
+</div>
+
+<script>
+{
+  // the same page is on GitHub Pages; the download itself lives on Shiori's own site
+  const SITE = 'https://www.shiori-stories.com';
+  if (SITE.startsWith('http') && /github\.io$/.test(location.hostname)) location.replace(SITE.replace(/\/*$/, '') + '/download.html' + location.hash);
+
+  const root = document.documentElement;
+  const pick = (l) => { root.lang = l === 'en' ? 'en' : 'zh-Hans'; try { localStorage.setItem('shiori.lang', root.lang); } catch (e) {} };
+  let saved = null;
+  try { saved = localStorage.getItem('shiori.lang'); } catch (e) {}
+  pick(saved ? (saved === 'en' ? 'en' : 'zh') : /^zh/i.test(navigator.language || '') ? 'zh' : 'en');
+  document.getElementById('switch').onclick = (e) => { e.preventDefault(); pick('en'); };
+  document.getElementById('switch-zh').onclick = (e) => { e.preventDefault(); pick('zh'); };
+
+  const ua = navigator.userAgent || '';
+  const android = /Android/i.test(ua);
+  const ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in document);
+  // show the visitor's own phone first
+  if (ios) document.querySelector('main').prepend(document.getElementById('iphone'));
+
+  // WeChat's browser blocks APK downloads: ask to open the page in the phone's browser
+  if (/MicroMessenger/i.test(ua) && android) {
+    document.getElementById('apk').addEventListener('click', (e) => { e.preventDefault(); document.getElementById('wechat').style.display = 'block'; });
+    document.getElementById('wechat').onclick = () => { document.getElementById('wechat').style.display = 'none'; };
+  }
+
+  // version and size of the current APK (written by the Android release workflow)
+  fetch('android/latest.json', { cache: 'no-cache' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j) => {
+      if (!j || !j.version) return;
+      const mb = j.size ? ` · ${(j.size / 1048576).toFixed(0)} MB` : '';
+      const meta = document.getElementById('apk-meta');
+      meta.textContent = '';
+      for (const [l, t] of [['zh', `版本 ${j.version}${mb} · 安卓 7.0 及以上`], ['en', `Version ${j.version}${mb} · Android 7.0 or later`]]) {
+        const s = document.createElement('span');
+        s.dataset.l = l;
+        s.textContent = t;
+        meta.append(s);
+      }
+      if (j.apk) document.getElementById('apk').href = j.apk;
+    })
+    .catch(() => {});
+}
+</script>
+</body>
+</html>

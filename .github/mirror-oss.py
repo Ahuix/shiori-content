@@ -1,20 +1,33 @@
 #!/usr/bin/env python3
-"""Copies the downloadable content (content/, audio/, sound/) of the GitHub Pages
-site to the Hong Kong bucket (Alibaba Cloud OSS) that the app falls back to where
-github.io can't be reached (mainland China). Runs in the content repo's GitHub
-Actions after each publish; uploads only changed files and removes deleted ones.
+"""Copies the GitHub Pages site (the web version, its pages, and the downloadable content:
+content/, audio/, sound/) to the Hong Kong bucket (Alibaba Cloud OSS). The app falls back
+to the bucket where github.io can't be reached (mainland China), and Shiori's own domain
+serves the whole site from it. Runs in the content repo's GitHub Actions after each publish;
+uploads only changed files and removes deleted ones. Leaves android/ alone: the APKs are
+uploaded by android-release.py.
 
 Needs OSS_ACCESS_KEY_ID, OSS_ACCESS_KEY_SECRET, OSS_BUCKET, OSS_ENDPOINT and OSS_REGION.
-Usage: python mirror-oss.py content audio sound
+Usage: python mirror-oss.py            (the whole site, from the repo root)
 """
 import hashlib
 import mimetypes
 import os
-import sys
 
 import oss2
 
-TYPES = {'.json': 'application/json; charset=utf-8', '.mp3': 'audio/mpeg'}
+SKIP_DIRS = {'.git', '.github'}
+SKIP_FILES = {'README.md', '.nojekyll', 'CNAME'}
+KEEP_PREFIXES = ('android/',)  # not part of the repo
+TYPES = {
+    '.json': 'application/json; charset=utf-8',
+    '.mp3': 'audio/mpeg',
+    '.html': 'text/html; charset=utf-8',
+    '.js': 'application/javascript; charset=utf-8',
+    '.css': 'text/css; charset=utf-8',
+    '.webmanifest': 'application/manifest+json; charset=utf-8',
+    '.txt': 'text/plain; charset=utf-8',
+}
+FRESH = {'.json', '.html', '.js', '.webmanifest'}  # same names, new contents with every publish
 
 
 def md5(path: str) -> str:
@@ -25,19 +38,22 @@ def md5(path: str) -> str:
     return h.hexdigest()
 
 
-def main(dirs: list[str]) -> None:
+def main() -> None:
     # V4 signatures (newer Alibaba Cloud accounts accept only these)
     auth = oss2.AuthV4(os.environ['OSS_ACCESS_KEY_ID'], os.environ['OSS_ACCESS_KEY_SECRET'])
     bucket = oss2.Bucket(auth, os.environ['OSS_ENDPOINT'], os.environ['OSS_BUCKET'], region=os.environ['OSS_REGION'])
     local: dict[str, str] = {}
-    for d in dirs:
-        for root, _, files in os.walk(d):
-            for name in files:
-                path = os.path.join(root, name)
-                local[path.replace(os.sep, '/')] = path
+    for root, dirs, files in os.walk('.'):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        for name in files:
+            path = os.path.join(root, name)
+            key = os.path.relpath(path, '.').replace(os.sep, '/')
+            if key in SKIP_FILES:
+                continue
+            local[key] = path
     remote: dict[str, str] = {}
-    for d in dirs:
-        for obj in oss2.ObjectIterator(bucket, prefix=f'{d}/'):
+    for obj in oss2.ObjectIterator(bucket):
+        if not obj.key.startswith(KEEP_PREFIXES):
             remote[obj.key] = obj.etag.strip('"').lower()
     uploaded = 0
     for key, path in sorted(local.items()):
@@ -46,8 +62,7 @@ def main(dirs: list[str]) -> None:
         ext = os.path.splitext(path)[1]
         headers = {
             'Content-Type': TYPES.get(ext) or mimetypes.guess_type(path)[0] or 'application/octet-stream',
-            # indexes change with every publish; recordings rarely
-            'Cache-Control': 'no-cache' if ext == '.json' else 'public, max-age=3600',
+            'Cache-Control': 'no-cache' if ext in FRESH else 'public, max-age=3600',
         }
         bucket.put_object_from_file(key, path, headers=headers)
         uploaded += 1
@@ -58,4 +73,4 @@ def main(dirs: list[str]) -> None:
 
 
 if __name__ == '__main__':
-    main(sys.argv[1:] or ['content', 'audio', 'sound'])
+    main()

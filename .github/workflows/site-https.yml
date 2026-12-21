@@ -1,0 +1,60 @@
+# Shiori's own domain (www.shiori-stories.com) on the Hong Kong bucket, with a Let's Encrypt
+# certificate renewed every month. Run it by hand once after buying the domain; after that the
+# schedule keeps the certificate fresh (Let's Encrypt certificates last 90 days).
+# Source: scripts/mirror/ in Ahuix/shiori (publish-pages.sh copies it here).
+name: Site and HTTPS
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 9 * *'
+concurrency:
+  group: site-https
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    env:
+      OSS_ACCESS_KEY_ID: ${{ secrets.OSS_ACCESS_KEY_ID }}
+      OSS_ACCESS_KEY_SECRET: ${{ secrets.OSS_ACCESS_KEY_SECRET }}
+      OSS_BUCKET: shiori-content-ahuix
+      OSS_ENDPOINT: https://oss-cn-hongkong.aliyuncs.com
+      OSS_REGION: cn-hongkong
+      SITE_DOMAIN: 'www.shiori-stories.com'
+    steps:
+      - name: Skip until the domain is set
+        if: startsWith(env.SITE_DOMAIN, '%')
+        run: echo "No domain yet (app.json extra.siteUrl); nothing to do."
+      - uses: actions/checkout@v4
+        if: ${{ !startsWith(env.SITE_DOMAIN, '%') }}
+      - uses: actions/setup-python@v5
+        if: ${{ !startsWith(env.SITE_DOMAIN, '%') }}
+        with:
+          python-version: '3.12'
+      - name: Domain, DNS and home page
+        if: ${{ !startsWith(env.SITE_DOMAIN, '%') }}
+        run: |
+          pip install --quiet oss2
+          python .github/site-https.py setup
+      - name: Let's Encrypt certificate (DNS check through Alibaba Cloud DNS)
+        if: ${{ !startsWith(env.SITE_DOMAIN, '%') }}
+        env:
+          Ali_Key: ${{ secrets.OSS_ACCESS_KEY_ID }}
+          Ali_Secret: ${{ secrets.OSS_ACCESS_KEY_SECRET }}
+        run: |
+          git clone --depth 1 https://github.com/acmesh-official/acme.sh.git /tmp/acme.sh
+          cd /tmp/acme.sh
+          ./acme.sh --home /tmp/acme --register-account --server letsencrypt
+          ./acme.sh --home /tmp/acme --issue --server letsencrypt --dns dns_ali -d "$SITE_DOMAIN" --keylength 2048 --dnssleep 60
+          cp "/tmp/acme/${SITE_DOMAIN}/fullchain.cer" /tmp/chain.pem
+          cp "/tmp/acme/${SITE_DOMAIN}/${SITE_DOMAIN}.key" /tmp/key.pem
+      - name: Attach the certificate
+        if: ${{ !startsWith(env.SITE_DOMAIN, '%') }}
+        run: python .github/site-https.py cert /tmp/chain.pem /tmp/key.pem
+      - name: Check the site over HTTPS
+        if: ${{ !startsWith(env.SITE_DOMAIN, '%') }}
+        run: |
+          sleep 20
+          for p in "" "content/index.json" "download.html"; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://${SITE_DOMAIN}/${p}"); echo "https://${SITE_DOMAIN}/${p}: HTTP $code"
+            [ "$code" = 200 ] || { echo "::error::https://${SITE_DOMAIN}/${p} returned $code"; exit 1; }
+          done
+          echo | openssl s_client -connect "${SITE_DOMAIN}:443" -servername "${SITE_DOMAIN}" 2>/dev/null | openssl x509 -noout -subject -enddate

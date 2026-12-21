@@ -1,0 +1,51 @@
+# Publishes an Android build on Shiori's own site (Hong Kong bucket) and as a GitHub release.
+# Run it from the Actions tab with the APK link that `eas build -p android --profile apk` prints.
+# Source: scripts/mirror/ in Ahuix/shiori (publish-pages.sh copies it here).
+name: Android release
+on:
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        description: APK download link from EAS (https://expo.dev/artifacts/eas/….apk)
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: android-release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      OSS_ACCESS_KEY_ID: ${{ secrets.OSS_ACCESS_KEY_ID }}
+      OSS_ACCESS_KEY_SECRET: ${{ secrets.OSS_ACCESS_KEY_SECRET }}
+      OSS_BUCKET: shiori-content-ahuix
+      OSS_ENDPOINT: https://oss-cn-hongkong.aliyuncs.com
+      OSS_REGION: cn-hongkong
+      SITE_URL: 'https://www.shiori-stories.com'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check and upload the APK
+        id: apk
+        env:
+          APK_URL: ${{ inputs.apk_url }}
+        run: |
+          pip install --quiet oss2
+          python .github/android-release.py "$APK_URL"
+      - name: GitHub release (a second copy)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp "${{ steps.apk.outputs.path }}" "${{ steps.apk.outputs.name }}"
+          gh release create "android-${{ steps.apk.outputs.version }}" "${{ steps.apk.outputs.name }}" \
+            --title "Shiori ${{ steps.apk.outputs.version }} for Android" \
+            --notes "Download page: ${SITE_URL}/download.html"
+      - name: Check the download works
+        if: ${{ startsWith(env.SITE_URL, 'http') }}
+        run: |
+          for u in "$SITE_URL/android/latest.json" "$SITE_URL/android/Shiori.apk" "$SITE_URL/download.html"; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -I "$u"); echo "$u: HTTP $code"
+            [ "$code" = 200 ] || { echo "::error::$u returned $code"; exit 1; }
+          done

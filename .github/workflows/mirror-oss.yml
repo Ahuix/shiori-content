@@ -1,5 +1,5 @@
-# Copies content/, audio/ and sound/ to the Hong Kong bucket the Shiori app falls
-# back to where github.io can't be reached (mainland China).
+# Copies the site (web version, pages, content, audio, sound) to the Hong Kong bucket: the app falls
+# back to it where github.io can't be reached (mainland China), and Shiori's own domain serves it.
 # Source: scripts/mirror/ in Ahuix/shiori (publish-pages.sh copies it here).
 # Needs the repository secrets OSS_ACCESS_KEY_ID and OSS_ACCESS_KEY_SECRET.
 name: Mirror to Hong Kong
@@ -33,7 +33,7 @@ jobs:
         if: env.OSS_ACCESS_KEY_ID != ''
         run: |
           pip install --quiet oss2
-          python .github/mirror-oss.py content audio sound
+          python .github/mirror-oss.py
       - name: Check the copy is public
         if: env.OSS_ACCESS_KEY_ID != ''
         run: |
