@@ -38,9 +38,26 @@ appId: au.com.elecx.shiori
 - tapOn: "设置"
 - waitForAnimationToEnd
 - takeScreenshot: zh-05-settings
+- scrollUntilVisible:
+    element: "繁體"
+    timeout: 15000
 - tapOn: "繁體"
 - waitForAnimationToEnd
 - takeScreenshot: zh-06-settings-traditional
 - tapOn: "閱讀"
 - waitForAnimationToEnd
 - takeScreenshot: zh-07-library-traditional
+- scrollUntilVisible:
+    element: "麵包店的貓"
+    timeout: 20000
+- tapOn: "麵包店的貓"
+- waitForAnimationToEnd
+- tapOn:
+    text: "繼續：第 1 章|開始閱讀"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    text: "開始閱讀"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: zh-08-reader-traditional

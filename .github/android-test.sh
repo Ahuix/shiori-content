@@ -5,10 +5,17 @@ set -uo pipefail
 out="$PWD/android-test"
 mkdir -p "$out"
 export PATH="$PATH:$HOME/.maestro/bin"
+shot() { adb exec-out screencap -p > "$out/$1.png"; }
 adb install -r Shiori.apk || exit 1
+# a fresh emulator may show a system dialog; close it, then a first launch to warm up
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
 adb logcat -c
+adb shell monkey -p au.com.elecx.shiori -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+sleep 25
+shot en-00-first-launch
+adb shell am force-stop au.com.elecx.shiori
 status=0
-(cd "$out" && maestro test --format junit --output en.xml "$GITHUB_WORKSPACE/.github/maestro/en.yaml") || status=1
+(cd "$out" && maestro test --format junit --output en.xml "$GITHUB_WORKSPACE/.github/maestro/en.yaml") || { status=1; shot en-zz-failed; }
 adb logcat -d > "$out/logcat-en.txt"
 
 # switch the whole phone to Simplified Chinese (China), as a phone bought there would be
@@ -19,7 +26,8 @@ until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 2
 sleep 10
 echo "phone locale: $(adb shell getprop persist.sys.locale | tr -d '\r')"
 adb logcat -c
-(cd "$out" && maestro test --format junit --output zh.xml "$GITHUB_WORKSPACE/.github/maestro/zh.yaml") || status=1
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
+(cd "$out" && maestro test --format junit --output zh.xml "$GITHUB_WORKSPACE/.github/maestro/zh.yaml") || { status=1; shot zh-zz-failed; }
 adb logcat -d > "$out/logcat-zh.txt"
 
 grep -hE "FATAL EXCEPTION|ReactNativeJS.*(Error|Warning)|AndroidRuntime: |E/ExoPlayer|E/AudioTrack" "$out"/logcat-*.txt | head -80 > "$out/problems.txt" || true

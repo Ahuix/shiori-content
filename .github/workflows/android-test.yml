@@ -12,6 +12,8 @@ on:
       api_level:
         description: Android API level of the emulator
         default: '34'
+permissions:
+  contents: write
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -38,9 +40,11 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: bash .github/android-test.sh
-      - name: Keep the screenshots and log
+      - name: Keep the screenshots and log (branch android-test-results)
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: android-test
-          path: android-test/
+        run: |
+          cd android-test || exit 0
+          git init -q -b android-test-results
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Android test ${{ github.run_id }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:android-test-results
