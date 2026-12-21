@@ -15,7 +15,7 @@ sleep 25
 shot en-00-first-launch
 adb shell am force-stop au.com.elecx.shiori
 status=0
-(cd "$out" && maestro test --format junit --output en.xml "$GITHUB_WORKSPACE/.github/maestro/en.yaml") || { status=1; shot en-zz-failed; }
+(cd "$out" && maestro test --test-output-dir "$out/maestro-en" --format junit --output en.xml "$GITHUB_WORKSPACE/.github/maestro/en.yaml") || { status=1; shot en-zz-failed; }
 adb logcat -d > "$out/logcat-en.txt"
 
 # switch the whole phone to Simplified Chinese (China), as a phone bought there would be
@@ -27,9 +27,13 @@ sleep 10
 echo "phone locale: $(adb shell getprop persist.sys.locale | tr -d '\r')"
 adb logcat -c
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
-(cd "$out" && maestro test --format junit --output zh.xml "$GITHUB_WORKSPACE/.github/maestro/zh.yaml") || { status=1; shot zh-zz-failed; }
+(cd "$out" && maestro test --test-output-dir "$out/maestro-zh" --format junit --output zh.xml "$GITHUB_WORKSPACE/.github/maestro/zh.yaml") || { status=1; shot zh-zz-failed; }
 adb logcat -d > "$out/logcat-zh.txt"
 
+# Maestro keeps screenshots in its output folder or next to the flows, by version: gather them
+find "$out" "$GITHUB_WORKSPACE/.github/maestro" "$HOME/.maestro/tests" -name '*.png' 2>/dev/null | while read -r f; do
+  case "$(basename "$f")" in en-*|zh-*) cp -n "$f" "$out/" ;; esac
+done
 grep -hE "FATAL EXCEPTION|ReactNativeJS.*(Error|Warning)|AndroidRuntime: |E/ExoPlayer|E/AudioTrack" "$out"/logcat-*.txt | head -80 > "$out/problems.txt" || true
 echo "--- problems in the log:"; cat "$out/problems.txt"
 exit $status
