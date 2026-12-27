@@ -1,0 +1,40 @@
+    RTC_WAKEUP #48: Alarm{97613d1 type 0 origWhen 1798488000000 whenElapsed 149805985 au.com.elecx.shiori}
+      tag=*walarm*:expo.modules.notifications.NOTIFICATION_EVENT
+      type=RTC_WAKEUP origWhen=2026-12-28 20:00:00.000 window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x20
+      policyWhenElapsed: requester=+1d17h34m15s226ms app_standby=-10s110ms device_idle=-- battery_saver=-10s110ms tare=-10s110ms
+--
+      operation=PendingIntent{5f64e36: PendingIntentRecord{977f137 au.com.elecx.shiori broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=false, android:broadcast.temporaryAppAllowlistReasonCode=-1, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=1, android:broadcast.flags=8}]
+    RTC_WAKEUP #49: Alarm{b1aa6a4 type 0 origWhen 1798574400000 whenElapsed 236205985 au.com.elecx.shiori}
+      tag=*walarm*:expo.modules.notifications.NOTIFICATION_EVENT
+      type=RTC_WAKEUP origWhen=2026-12-29 20:00:00.000 window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x20
+      policyWhenElapsed: requester=+2d17h34m15s226ms app_standby=-10s95ms device_idle=-- battery_saver=-10s95ms tare=-10s95ms
+--
+      operation=PendingIntent{ff71c0d: PendingIntentRecord{5d117c2 au.com.elecx.shiori broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=false, android:broadcast.temporaryAppAllowlistReasonCode=-1, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=1, android:broadcast.flags=8}]
+    RTC_WAKEUP #50: Alarm{15069d3 type 0 origWhen 1798660800000 whenElapsed 322605985 au.com.elecx.shiori}
+      tag=*walarm*:expo.modules.notifications.NOTIFICATION_EVENT
+      type=RTC_WAKEUP origWhen=2026-12-30 20:00:00.000 window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x20
+      policyWhenElapsed: requester=+3d17h34m15s226ms app_standby=-10s92ms device_idle=-- battery_saver=-10s92ms tare=-10s92ms
+--
+      operation=PendingIntent{bad8910: PendingIntentRecord{b066c09 au.com.elecx.shiori broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=false, android:broadcast.temporaryAppAllowlistReasonCode=-1, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=1, android:broadcast.flags=8}]
+    RTC_WAKEUP #51: Alarm{e9cee0e type 0 origWhen 1798747200000 whenElapsed 409005985 au.com.elecx.shiori}
+      tag=*walarm*:expo.modules.notifications.NOTIFICATION_EVENT
+      type=RTC_WAKEUP origWhen=2026-12-31 20:00:00.000 window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x20
+      policyWhenElapsed: requester=+4d17h34m15s226ms app_standby=-10s75ms device_idle=-- battery_saver=-10s75ms tare=-10s75ms
+--
+      operation=PendingIntent{62dd02f: PendingIntentRecord{a4a263c au.com.elecx.shiori broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=false, android:broadcast.temporaryAppAllowlistReasonCode=-1, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=1, android:broadcast.flags=8}]
+    RTC_WAKEUP #52: Alarm{7a0bfc5 type 0 origWhen 1798833600000 whenElapsed 495405985 au.com.elecx.shiori}
+      tag=*walarm*:expo.modules.notifications.NOTIFICATION_EVENT
+      type=RTC_WAKEUP origWhen=2027-01-01 20:00:00.000 window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x20
+      policyWhenElapsed: requester=+5d17h34m15s226ms app_standby=-10s71ms device_idle=-- battery_saver=-10s71ms tare=-10s71ms
+--
+      operation=PendingIntent{13ddd1a: PendingIntentRecord{cd1404b au.com.elecx.shiori broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=false, android:broadcast.temporaryAppAllowlistReasonCode=-1, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=1, android:broadcast.flags=8}]
+    RTC_WAKEUP #53: Alarm{bb16a28 type 0 origWhen 1798920000000 whenElapsed 581805985 au.com.elecx.shiori}
+      tag=*walarm*:expo.modules.notifications.NOTIFICATION_EVENT
+      type=RTC_WAKEUP origWhen=2027-01-02 20:00:00.000 window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x20
+      policyWhenElapsed: requester=+6d17h34m15s226ms app_standby=-10s65ms device_idle=-- battery_saver=-10s65ms tare=-10s65ms
+--

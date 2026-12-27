@@ -1,0 +1,2 @@
+12-27 02:25:43.868  5686  5686 I AndroidRuntime: VM exiting with result code 0.
+12-27 02:27:27.921  9886  9886 I AndroidRuntime: VM exiting with result code 0.
