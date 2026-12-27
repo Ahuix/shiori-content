@@ -58,6 +58,7 @@ appId: au.com.elecx.shiori
 - waitForAnimationToEnd
 - pressKey: back
 - waitForAnimationToEnd
+- takeScreenshot: en-09b-library-streak
 - tapOn: "Settings"
 - waitForAnimationToEnd
 - takeScreenshot: en-10-settings
@@ -65,3 +66,13 @@ appId: au.com.elecx.shiori
 - takeScreenshot: en-11-settings-more
 - scroll
 - takeScreenshot: en-12-settings-end
+- scrollUntilVisible:
+    element: "Daily reminder"
+    timeout: 20000
+- scroll
+- tapOn: "20:00"
+- tapOn:
+    text: "Allow"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: en-13-reminder

@@ -17,6 +17,8 @@ adb shell am force-stop au.com.elecx.shiori
 status=0
 (cd "$out" && maestro test --test-output-dir "$out/maestro-en" --format junit --output en.xml "$GITHUB_WORKSPACE/.github/maestro/en.yaml") || { status=1; shot en-zz-failed; }
 adb logcat -d > "$out/logcat-en.txt"
+adb shell dumpsys alarm 2>/dev/null | grep -A3 "au.com.elecx.shiori" | head -40 > "$out/alarms-en.txt" || true
+echo "--- scheduled reminders (alarms):"; grep -c "au.com.elecx.shiori" "$out/alarms-en.txt" || true
 
 # switch the whole phone to Simplified Chinese (China), as a phone bought there would be
 adb root >/dev/null 2>&1; sleep 3
