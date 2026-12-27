@@ -7,6 +7,8 @@ mkdir -p "$out"
 export PATH="$PATH:$HOME/.maestro/bin"
 shot() { adb exec-out screencap -p > "$out/$1.png"; }
 adb install -r Shiori.apk || exit 1
+# a slow emulator shows "Pixel Launcher isn't responding" over the app: hide such dialogs
+adb shell settings put global hide_error_dialogs 1
 # a fresh emulator may show a system dialog; close it, then a first launch to warm up
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
 adb logcat -c

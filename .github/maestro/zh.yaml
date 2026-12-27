@@ -3,6 +3,9 @@ appId: au.com.elecx.shiori
 ---
 - launchApp:
     clearState: true
+- tapOn:
+    text: "Wait|等待"
+    optional: true
 - extendedWaitUntil:
     visible: "设置"
     timeout: 60000
