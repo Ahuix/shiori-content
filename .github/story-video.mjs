@@ -222,9 +222,10 @@ function audio() {
 }
 
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
-const tab = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
 const sound = audio();
 for (const lang of ['en', 'zh']) {
+  // a fresh tab each time: setContent on the same tab keeps the old page's script variables
+  const tab = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
   await tab.setContent(page(lang), { waitUntil: 'load' });
   await tab.evaluate(() => document.fonts.ready);
   const lines = [];
@@ -245,6 +246,7 @@ for (const lang of ['en', 'zh']) {
     '-c:a', 'copy', '-shortest', '-movflags', '+faststart', out,
   ]);
   console.log(`${out}: ${total.toFixed(1)} s, ${sentences.length} sentences`);
+  await tab.close();
 }
 await browser.close();
 fs.rmSync(work, { recursive: true, force: true });
