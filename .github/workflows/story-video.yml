@@ -57,7 +57,7 @@ jobs:
           IDS: ${{ steps.pick.outputs.ids }}
         run: |
           for id in $IDS; do
-            node .github/story-video.mjs "$id" "out/$id" .
+            node .github/story-video.mjs "$id" "out/$id" . || { echo "::warning::no video for $id"; continue; }
             title=$(python3 -c "import json,re,sys; s=[s for s in json.load(open('content/index.json'))['stories'] if s['id']==sys.argv[1]][0]; print(re.sub(r'\[[^]]*\]','',s['title']['ja'])+' ('+s['title']['en']+')')" "$id")
             {
               echo "Two short vertical videos of the opening of **$title**, with a caption to paste with each."

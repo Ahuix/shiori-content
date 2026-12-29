@@ -87,6 +87,11 @@ const hue = story.hue;
 const domain = process.env.SITE_DOMAIN || 'www.shiori-stories.com';
 const short = domain.replace(/^www\./, '');
 const iconFile = path.join(site, 'icons', 'icon-512.png');
+// the voices' terms ask for a credit: every voice in the story's cast
+const creditsFile = path.join(site, '.github', 'voice-credits.json');
+const creditOf = fs.existsSync(creditsFile) ? JSON.parse(fs.readFileSync(creditsFile, 'utf8')) : {};
+const cast = story.voices ? [story.voices.narrator, ...Object.values(story.voices.cast || {})] : [];
+const voiceCredits = [...new Set(cast.map((v) => creditOf[v]).filter(Boolean))];
 const icon = fs.existsSync(iconFile) ? `data:image/png;base64,${fs.readFileSync(iconFile).toString('base64')}` : null;
 const tier = TIERS[story.tier];
 
@@ -139,6 +144,7 @@ body{font-family:'Noto Sans CJK SC','Noto Sans CJK JP',sans-serif;background:#F1
 .end .how{position:absolute;left:110px;right:110px;top:1110px;font-size:44px;line-height:1.4;text-align:center}
 .end .how b{display:block;color:#F6E7B8;font-size:36px;margin-top:26px}
 .end .week{position:absolute;left:0;right:0;top:1480px;text-align:center;font-size:40px;color:#F6E7B8}
+.end .credit{position:absolute;left:90px;right:90px;top:1600px;text-align:center;font-size:26px;line-height:1.5;color:#8D99A6}
 </style></head><body>
 <div class="scene title" id="title"><div class="ribbon"></div>
   <div class="kicker">${zh ? '日语分级故事 · 边听边读' : 'A Japanese story at your level'}</div>
@@ -157,7 +163,8 @@ body{font-family:'Noto Sans CJK SC','Noto Sans CJK JP',sans-serif;background:#F1
       ? `<b>iPhone</b>App Store 搜索「Shiori 栞」<b>安卓 · 网页</b>${short}`
       : `<b>iPhone</b>App Store: Shiori Japanese Stories<b>Android · Web</b>${short}`
   }</div>
-  <div class="week">${zh ? '免费 · 无广告 · 每周一个新故事' : 'Free · no ads · a new story every week'}</div></div>
+  <div class="week">${zh ? '免费 · 无广告 · 每周一个新故事' : 'Free · no ads · a new story every week'}</div>
+  ${voiceCredits.length ? `<div class="credit">${zh ? '配音' : 'Voices'}: ${voiceCredits.map((c) => `<span style="white-space:nowrap">${esc(c)}</span>`).join(' · ')}</div>` : ''}</div>
 <script>
 const D = ${JSON.stringify(data)};
 function show(st) {
@@ -263,6 +270,7 @@ const captions = {
     'Read the whole story free in Shiori 栞: every sentence read aloud, tap any word for its reading and meaning. A new story every week, no ads.',
     `iPhone: search "Shiori Japanese Stories" on the App Store · Android and web: https://${domain}/stories/${storyId}.html`,
     '',
+    ...(voiceCredits.length ? [`Voices: ${voiceCredits.join(', ')}`, ''] : []),
     `#learnjapanese #japanese #日本語 #JLPT #JLPT${jlpt} #japanesereading #gradedreader #studyjapanese`,
   ],
   zh: [
@@ -273,6 +281,7 @@ const captions = {
     '完整故事在 Shiori 栞 免费读：每一句都有配音，点单词就能看读音和意思。每周更新一个新故事，没有广告。',
     `iPhone：App Store 搜索「Shiori 栞」　安卓和网页：${domain}`,
     '',
+    ...(voiceCredits.length ? [`配音：${voiceCredits.join('、')}`, ''] : []),
     `#日语学习 #学日语 #日语 #日语阅读 #JLPT #${jlpt} #日语听力`,
   ],
 };
