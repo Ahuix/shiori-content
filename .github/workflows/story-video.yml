@@ -1,0 +1,73 @@
+# Short vertical videos of a new story's opening, one with English and one with Chinese translations,
+# for YouTube Shorts, TikTok, Bilibili, Xiaohongshu and WeChat Channels. Each story gets a GitHub
+# release, video-<id>, holding the two videos and a caption to paste with each.
+# Runs when a publish adds a story; run it by hand for an older story (or "all" for every story
+# without a video yet). Source: scripts/mirror/ in Ahuix/shiori (publish-pages.sh copies it here).
+name: Story video
+on:
+  push:
+    branches: [main]
+    paths: [content/index.json]
+  workflow_dispatch:
+    inputs:
+      story:
+        description: Story id (such as techo), or all
+        required: true
+permissions:
+  contents: write
+concurrency: story-video
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SITE_DOMAIN: 'www.shiori-stories.com'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Which stories
+        id: pick
+        env:
+          WANT: ${{ inputs.story }}
+        run: |
+          have=$(gh release list --limit 500 --json tagName --jq '.[].tagName' | sed -n 's/^video-//p' | tr '\n' ' ')
+          if [ "$WANT" = all ]; then
+            ids=$(python3 -c "import json,sys; h=set(sys.argv[1].split()); print(' '.join(s['id'] for s in json.load(open('content/index.json'))['stories'] if s['id'] not in h))" "$have")
+          elif [ -n "$WANT" ]; then
+            ids="$WANT"
+          else
+            git show HEAD~1:content/index.json > /tmp/before.json 2>/dev/null || echo '{"stories":[]}' > /tmp/before.json
+            ids=$(python3 -c "import json,sys; h=set(sys.argv[1].split())|{s['id'] for s in json.load(open('/tmp/before.json'))['stories']}; print(' '.join(s['id'] for s in json.load(open('content/index.json'))['stories'] if s['id'] not in h))" "$have")
+          fi
+          echo "stories: ${ids:-none}"
+          echo "ids=$ids" >> "$GITHUB_OUTPUT"
+      - name: Tools
+        if: steps.pick.outputs.ids != ''
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg fonts-noto-cjk
+          npm install --no-save --prefix /tmp/pw playwright@1
+          echo "PLAYWRIGHT=/tmp/pw/node_modules/playwright" >> "$GITHUB_ENV"
+          if command -v google-chrome >/dev/null; then echo "CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          else (cd /tmp/pw && npx playwright install --with-deps chromium); fi
+      - name: Make and publish
+        if: steps.pick.outputs.ids != ''
+        env:
+          IDS: ${{ steps.pick.outputs.ids }}
+        run: |
+          for id in $IDS; do
+            node .github/story-video.mjs "$id" "out/$id" .
+            title=$(python3 -c "import json,re,sys; s=[s for s in json.load(open('content/index.json'))['stories'] if s['id']==sys.argv[1]][0]; print(re.sub(r'\[[^]]*\]','',s['title']['ja'])+' ('+s['title']['en']+')')" "$id")
+            {
+              echo "Two short vertical videos of the opening of **$title**, with a caption to paste with each."
+              echo
+              echo "**English** ($id-en.mp4)"; echo; echo '```'; cat "out/$id/$id-en.txt"; echo '```'
+              echo
+              echo "**中文** ($id-zh.mp4)"; echo; echo '```'; cat "out/$id/$id-zh.txt"; echo '```'
+            } > "out/$id/notes.md"
+            gh release delete "video-$id" --yes --cleanup-tag 2>/dev/null || true
+            gh release create "video-$id" --latest=false --title "Video: $title" --notes-file "out/$id/notes.md" \
+              "out/$id/$id-en.mp4" "out/$id/$id-zh.mp4" "out/$id/$id-en.txt" "out/$id/$id-zh.txt"
+            echo "https://github.com/${{ github.repository }}/releases/tag/video-$id" >> "$GITHUB_STEP_SUMMARY"
+          done
